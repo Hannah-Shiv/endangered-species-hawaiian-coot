@@ -61,7 +61,15 @@ jobs:
           cmp VoteCash/index.html site/VoteCash/index.html
       - name: Generate VoteCash capitalization aliases
         run: node scripts/generate-votecash-aliases.mjs site
-        
+      - name: Add AURA Mission Control site at /AuraBot
+        run: |
+          test -s AuraBot/index.html
+          mkdir -p site/AuraBot
+          cp -r AuraBot/. site/AuraBot/
+          test -s site/AuraBot/index.html
+          cmp AuraBot/index.html site/AuraBot/index.html
+      - name: Generate AuraBot capitalization aliases
+        run: node scripts/generate-aurabot-aliases.mjs site
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
