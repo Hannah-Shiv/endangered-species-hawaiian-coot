@@ -378,6 +378,7 @@ kbd.w{min-width:92px}
     <button id="bReset">Checkpoint</button>
     <button id="bRestart">Restart</button>
     <button id="bHelp" title="Back to Page 1 of instructions">Instructions</button>
+    <button id="bFull" class="icon-btn" aria-label="Toggle fullscreen" title="Enter fullscreen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
     <button id="bSound" class="icon-btn" aria-label="Toggle sound" title="Toggle sound effects">🔊</button>
    </div>
   </div>
@@ -1125,10 +1126,36 @@ $('#pSkip').onclick=()=>{sfx.click();closeIntro();};
 document.querySelectorAll('#pDots button').forEach(b=>b.onclick=()=>{sfx.click();showPage(+b.dataset.p);});
 updNav();
 
+const FS_IN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+const FS_OUT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>';
+function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function enterFull(){
+ if(isFull())return;
+ const el=document.documentElement,fn=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(fn){try{const p=fn.call(el);if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+}
+function exitFull(){
+ if(!isFull())return;
+ const fn=document.exitFullscreen||document.webkitExitFullscreen;
+ if(fn){try{const p=fn.call(document);if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+}
+function syncFullBtn(){
+ const b=$('#bFull');if(!b)return;
+ const on=isFull();
+ b.innerHTML=on?FS_OUT:FS_IN;
+ b.title=on?'Exit fullscreen':'Enter fullscreen';
+ b.setAttribute('aria-label',b.title);
+}
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){$('#bFull').style.display='none';}
+$('#bFull').onclick=e=>{e.currentTarget.blur();sfx.click();isFull()?exitFull():enterFull();};
+document.addEventListener('fullscreenchange',syncFullBtn);
+document.addEventListener('webkitfullscreenchange',syncFullBtn);
+
 function closeIntro(){
  introOpen=false;introSeen=true;
  try{localStorage.setItem('auraIntroSeen','1');}catch(_){}
  $('#intro').style.display='none';
+ enterFull();
 }
 function openIntro(targetPg=0){
  introOpen=true;for(const k in held)held[k]=false;$('#intro').style.display='grid';
